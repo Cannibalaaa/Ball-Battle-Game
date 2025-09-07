@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ball Battle Arena</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        h1 {
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+        
+        .game-container {
+            position: relative;
+            border: 3px solid #333;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            background: #000;
+            margin-top: 20px;
+            z-index: 100;
+        }
+        
+        canvas {
+            display: block;
+            background: radial-gradient(circle, #1a1a1a 0%, #000 100%);
+        }
+        
+        .controls {
+            margin-top: 20px;
+            color: white;
+            text-align: center;
+        }
+        
+        .controls button {
+            background: #4CAF50;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        .controls button:hover {
+            background: #45a049;
+        }
+        
+        .stats {
+            color: white;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .hp-ui {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            border-bottom: 2px solid #333;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .hp-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .ball-indicator {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+        
+        .ball-indicator.red {
+            background: #ff0000;
+        }
+        
+        .ball-indicator.blue {
+            background: #0066ff;
+        }
+        
+        .ball-name {
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            min-width: 80px;
+        }
+        
+        .hp-container {
+            position: relative;
+            width: 120px;
+            height: 20px;
+        }
+        
+        .hp-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #333;
+            border-radius: 10px;
+        }
+        
+        .hp-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        
+        .hp-fill.red {
+            background: #00ff00;
+        }
+        
+        .hp-fill.blue {
+            background: #00ff00;
+        }
+        
+        .hp-text {
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        /* Character Selection Styles */
+        .character-select {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 1000;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .character-select h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .character-select p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            color: #b8c6db;
+        }
+        
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .character-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .character-card:hover {
+            transform: translateY(-5px);
+            border-color: #ffd700;
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.3);
+        }
+        
+        .character-card.selected {
+            border-color: #00ff00;
+            background: rgba(0, 255, 0, 0.1);
+            box-shadow: 0 10px 25px rgba(0, 255, 0, 0.3);
+        }
+        
+        .character-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background-size: cover;
+            background-position: center;
+            border: 3px solid #ffd700;
+        }
+        
+        .arrow-img {
+            background-image: url('arrow(character).png');
+            background-color: #ff0000;
+        }
+        
+        .luffy-img {
+            background-image: url('luffy.png');
+            background-color: #0066ff;
+        }
+        
+        .naruto-img {
+            background-image: url('Naruto.png');
+            background-color: #ff6600;
+        }
+        
+        .yasuo-img {
+            background-image: url('yasuo.png');
+            background-color: #800080;
+        }
+        
+        .blitzcrank-img {
+            background-image: url('blitzcrank.png');
+            background-color: #00ccff;
+        }
+        
+        .zoro-img {
+            background-image: url('zoro.png');
+            background-color: #228b22;
+        }
+        
+        .legolas-img {
+            background-image: url('legolas.png');
+            background-color: #4169e1;
+        }
+        
+        .axe-img {
+            background-image: url('axe.png');
+            background-color: #8b0000;
+        }
+        
+        .teemo-img {
+            background-image: url('teemo.png');
+            background-color: #90EE90;
+        }
+        
+        .character-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+        
+        .character-card p {
+            margin-bottom: 10px;
+            color: #b8c6db;
+            font-size: 0.9em;
+        }
+        
+        .character-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+        
+        .character-stats span {
+            color: #ffd700;
+            font-weight: bold;
+        }
+        
+        .selected-characters {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 2px solid #ffd700;
+        }
+        
+        .selected-characters h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+        
+        #selectedList {
+            font-size: 1.1em;
+            color: #b8c6db;
+            min-height: 30px;
+        }
+        
+        .start-battle-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .start-battle-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        
+        .start-battle-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .game-ui {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎾 Ball Battle Arena 🎾</h1>
+    
+    <!-- Character Selection Screen -->
+    <div id="characterSelect" class="character-select">
+        <h1>Choose Your Fighters!</h1>
+        <p>Select 2 characters to battle:</p>
+        
+        <div class="character-grid">
+            <div class="character-card" data-character="Arrow">
+                <div class="character-image arrow-img"></div>
+                <h3>Arrow</h3>
+                <p>🏹 Master archer with rotating turret</p>
+                <p>Shoots arrow volleys every 3 seconds</p>
+                <div class="character-stats">
+                    <span>HP: 100</span>
+                    <span>Speed: 2</span>
+                </div>
+            </div>
+            
+            <div class="character-card" data-character="Luffy">
+                <div class="character-image luffy-img"></div>
+                <h3>Luffy</h3>
+                <p>🏴‍☠️ Rubber man with stretching powers</p>
+                <p>Randomly stretches for speed boosts</p>
+                <div class="character-stats">
+                    <span>HP: 100</span>
+                    <span>Speed: 2</span>
+                </div>
+            </div>
+            
+            <div class="character-card" data-character="Naruto">
+                <div class="character-image naruto-img"></div>
+                <h3>Naruto</h3>
+                <p>🍜 Ninja with shadow clone jutsu</p>
+                <p>Creates clones every 4-6 seconds</p>
+                <p>Throws Rasengan projectiles every 2-3 seconds</p>
+                <div class="character-stats">
+                    <span>HP: 100</span>
+                    <span>Speed: 2</span>
+                </div>
+            </div>
+            
+                    <div class="character-card" data-character="Yasuo">
+            <div class="character-image yasuo-img"></div>
+            <h3>Yasuo</h3>
+            <p>⚔️ Unforgiven samurai with wind techniques</p>
+            <p>Wind Wall blocks projectiles every 8-12 seconds (1.5s duration)</p>
+            <p>Steel Tempest gains stacks on collision</p>
+            <p>Tornado at 2 stacks: 10 damage + 2s stun + Ultimate!</p>
+            <p>Ultimate: Teleporting slash barrage around enemy (2 seconds)</p>
+            <div class="character-stats">
+                <span>HP: 100</span>
+                <span>Speed: 2</span>
+            </div>
+        </div>
+        
+        <div class="character-card" data-character="Blitzcrank">
+            <div class="character-image blitzcrank-img"></div>
+            <h3>Blitzcrank</h3>
+            <p>🤖 Steam golem with mechanical precision</p>
+            <p>Q: Rocket Grab - Pulls enemies towards you every 8-12 seconds</p>
+            <p>R: Static Field - Lightning damage to nearby enemies every 15-20 seconds</p>
+            <div class="character-stats">
+                <span>HP: 100</span>
+                <span>Speed: 2</span>
+            </div>
+        </div>
+        
+        <div class="character-card" data-character="Zoro">
+            <div class="character-image zoro-img"></div>
+            <h3>Zoro</h3>
+            <p>⚔️ Three-sword style master swordsman</p>
+            <p>Flying Slash: Ranged sword energy attacks every 4-6 seconds</p>
+            <p>Teleport Slash: Teleports in straight line and slashes enemies every 6-8 seconds</p>
+            <p>Santoryu Mode: Enhanced abilities when HP drops below 30%</p>
+            <p>Perfect Guard: Brief invincibility after taking damage</p>
+            <div class="character-stats">
+                <span>HP: 120</span>
+                <span>Speed: 2</span>
+                <span>Power: 2</span>
+            </div>
+        </div>
+        
+        <div class="character-card" data-character="Legolas">
+            <div class="character-image legolas-img"></div>
+            <h3>Legolas</h3>
+            <p>🏹 Elven archer with supernatural precision</p>
+            <p>Swift Shot: Rapid-fire arrows every 2-3 seconds (3 arrows normally, 5 in Mirkwood Stance)</p>
+            <p>Elven Grace: Enhanced movement and evasion</p>
+            <p>Mirkwood Stance: Automatically activates when HP drops below 50 (3 seconds) - immobilizes for focused archery</p>
+            <p>Thranduil's Blessing: Temporary invincibility every 15-20 seconds</p>
+            <div class="character-stats">
+                <span>HP: 90</span>
+                <span>Speed: 3</span>
+                <span>Agility: 3</span>
+            </div>
+        </div>
+        
+        <div class="character-card" data-character="Axe">
+            <div class="character-image axe-img"></div>
+            <h3>Axe</h3>
+            <p>🪓 Mighty warrior with brutal combat abilities</p>
+            <p>Counter Helix (Passive): Deals 10 damage to nearby enemies after 3 collisions</p>
+            <p>Berserker's Call (Q): Taunts enemies within 120px range to move closer for 1.5 seconds (7s cooldown)</p>
+            <p>Culling Blade (Ultimate): Executes enemies with 25 HP or less on next collision</p>
+            <div class="character-stats">
+                <span>HP: 120</span>
+                <span>Speed: 2</span>
+                <span>Power: 3</span>
+            </div>
+        </div>
+        
+        <div class="character-card" data-character="Teemo">
+            <div class="character-image teemo-img"></div>
+            <h3>Teemo</h3>
+            <p>🍄 Swift scout with deadly poison abilities</p>
+            <p>Guerrilla Warfare (Passive): Stealth when standing still</p>
+            <p>Blinding Dart (Q): Shoots poison dart that deals 3 damage per second for 3 seconds (3s cooldown)</p>
+            <p>Move Quick (W): Speed boost for 3 seconds (12s cooldown)</p>
+            <p>Noxious Trap (R): Places mushrooms that explode for 15 damage and stay forever (20s cooldown)</p>
+            <div class="character-stats">
+                <span>HP: 90</span>
+                <span>Speed: 3</span>
+                <span>Stealth: 3</span>
+            </div>
+        </div>
+    </div>
+        
+        <div class="selected-characters">
+            <h3>Selected Characters:</h3>
+            <div id="selectedList">None selected</div>
+        </div>
+        
+        <button id="startBattle" class="start-battle-btn" disabled>Start Battle!</button>
+        
+                   <!-- Debug buttons for testing -->
+           <button onclick="testCharacterSelection()" style="margin-top: 20px; padding: 10px; background: #666;">Test Selection</button>
+           <button onclick="checkArrayState()" style="margin-top: 10px; padding: 10px; background: #666;">Check Array State</button>
+    </div>
+
+    <!-- Game UI (Hidden initially) -->
+    <div id="gameUI" class="game-ui" style="display: none;">
+        <div class="hp-ui" id="dynamicHpUI">
+            <!-- HP bars will be generated dynamically -->
+        </div>
+    </div>
+    
+    <div class="game-container">
+        <canvas id="gameCanvas" width="400" height="300"></canvas>
+    </div>
+    
+    <div class="controls">
+        <button onclick="clearBalls()">Clear All</button>
+        <button onclick="togglePause()">Pause/Resume</button>
+    </div>
+    
+    <div class="stats">
+        <div>Balls: <span id="ballCount">0</span></div>
+        <div>FPS: <span id="fps">0</span></div>
+    </div>
+    
+    <div class="controls-info" style="color: white; text-align: center; margin-top: 20px; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 10px;">
+        <h3>🎮 Controls</h3>
+        <p><strong>Space:</strong> Pause/Resume | <strong>C:</strong> Return to character selection</p>
+        <p><strong>T:</strong> Manual teleport slash (Zoro only)</p>
+        <p><em>Zoro's teleportation ability automatically targets the nearest enemy and slashes all enemies along the path!</em></p>
+    </div>
+    
+    <script src="game.js"></script>
+</body>
+</html>
